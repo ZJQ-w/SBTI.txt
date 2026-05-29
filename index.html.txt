@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沙雕人格测试（SBTI）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff6b6b;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-number {
+            color: #ff8e53;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: #fff3e0;
+            border-color: #ff8e53;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .result-container {
+            display: none;
+        }
+
+        .result-title {
+            color: #ff6b6b;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .result-type {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ff8e53;
+            margin-bottom: 20px;
+        }
+
+        .result-desc {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div id="home" class="home-container">
+            <h1>🤪 沙雕人格测试（SBTI）</h1>
+            <p class="subtitle">用10题测出你是哪种沙雕！不准不要钱，准了也不收钱</p>
+            <button class="start-btn" onclick="startTest()">开始测试 🚀</button>
+        </div>
+
+        <!-- 答题页 -->
+        <div id="question" class="question-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question-number" id="qNumber">第 1 / 10 题</div>
+            <div class="question-text" id="qText"></div>
+            <div class="options" id="options"></div>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result" class="result-container">
+            <h2 class="result-title">你的沙雕人格是</h2>
+            <div class="result-type" id="resultType"></div>
+            <div class="result-desc" id="resultDesc"></div>
+            <button class="restart-btn" onclick="restartTest()">再测一次 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据：A/B选项分别对应两种倾向，最后按A/B的组合判断人格
+        const questions = [
+            {
+                text: "朋友约你去KTV，你的反应是？",
+                options: [
+                    "A. 立刻答应！麦霸就是我！",
+                    "B. 先问有没有包厢、多少人，然后假装有事不去"
+                ]
+            },
+            {
+                text: "外卖迟到了半小时，你会？",
+                options: [
+                    "A. 疯狂催单+差评一条龙",
+                    "B. 安慰自己：送外卖的小哥也不容易，顺便再点个奶茶"
+                ]
+            },
+            {
+                text: "刷到别人发的沙雕视频，你会？",
+                options: [
+                    "A. 立刻转发到所有群聊，配文‘笑不活了’",
+                    "B. 偷偷存下来，自己一个人笑到打鸣"
+                ]
+            },
+            {
+                text: "上班/上学快迟到了，你会？",
+                options: [
+                    "A. 一路狂奔，边跑边系鞋带",
+                    "B. 算了，慢慢走吧，反正已经迟到了"
+                ]
+            },
+            {
+                text: "发朋友圈会？",
+                options: [
+                    "A. 一天三条，每条都带九宫格",
+                    "B. 半年发一条，发完过两小时就删"
+                ]
+            },
+            {
+                text: "别人讲了个冷笑话，你会？",
+                options: [
+                    "A. 哈哈哈笑到拍桌子，顺便讲个更冷的",
+                    "B. 尴尬地笑一下，心里想‘这也不好笑啊’"
+                ]
+            },
+            {
+                text: "周末你更想？",
+                options: [
+                    "A. 约朋友出门逛吃逛吃",
+                    "B. 在家躺平，手机+外卖=完美周末"
+                ]
+            },
+            {
+                text: "打游戏队友坑了，你会？",
+                options: [
+                    "A. 开麦喷到队友怀疑人生",
+                    "B. 默默关掉游戏，打开短视频APP"
+                ]
+            },
+            {
+                text: "看到好看的衣服，你会？",
+                options: [
+                    "A. 立刻下单，穿一次就闲置",
+                    "B. 加购物车放三个月，最后还是没买"
+                ]
+            },
+            {
+                text: "别人问你‘在吗’，你会？",
+                options: [
+                    "A. 秒回‘咋了？’",
+                    "B. 假装没看见，过半天回‘刚看到，有事吗？’"
+                ]
+            }
+        ];
+
+        // 人格结果
+        const personalities = [
+            {
+                type: "🔥 社交牛杂症",
+                desc: "你是典型的‘线上社牛，线下社恐’选手！熟人面前疯疯癫癫，陌生人面前沉默寡言。能在KTV当麦霸，也能在饭局里假装玩手机。别人以为你外向，其实你只想在自己的小世界里当大王。"
+            },
+            {
+                type: "🐢 摆烂大师",
+                desc: "你的人生信条是‘能躺着绝不坐着，能坐着绝不站着’。迟到不慌，外卖慢不慌，被坑了也不慌，主打一个佛系摆烂。别人卷到飞起，你只想在沙发上刷短视频，人生嘛，开心最重要！"
+            },
+            {
+                type: "🤡 快乐显眼包",
+                desc: "你就是人群中的快乐喷泉！哪里有你哪里就有笑声，沙雕视频的一级传播者，冷笑话的忠实爱好者。别人不开心？讲个段子哄好；自己不开心？看个段子自愈。你的存在就是为了给世界带来快乐！"
+            },
+            {
+                type: "😈 阴阳怪气大师",
+                desc: "你表面佛系，内心戏超多！嘴上说着‘没事’，心里已经吐槽了八百遍；别人发消息假装没看见，背地里却在偷偷看朋友圈。温柔是你的保护色，阴阳怪气才是你的本体，一般人还真看不懂你的真实想法！"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let aCount = 0;
+        let bCount = 0;
+
+        // 开始测试
+        function startTest() {
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('question').style.display = 'block';
+            showQuestion();
+        }
+
+        // 显示题目
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('qNumber').textContent = `第 ${currentQuestion + 1} / 10 题`;
+            document.getElementById('qText').textContent = q.text;
+            document.getElementById('progress').style.width = `${(currentQuestion / 10) * 100}%`;
+
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => selectOption(index);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        // 选择选项
+        function selectOption(index) {
+            if (index === 0) {
+                aCount++;
+            } else {
+                bCount++;
+            }
+
+            currentQuestion++;
+            if (currentQuestion < 10) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 显示结果
+        function showResult() {
+            document.getElementById('question').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+
+            // 根据A/B的比例判断人格类型
+            let resultIndex;
+            if (aCount >= 7) {
+                resultIndex = 2; // 快乐显眼包
+            } else if (bCount >= 7) {
+                resultIndex = 3; // 阴阳怪气大师
+            } else if (aCount > bCount) {
+                resultIndex = 0; // 社交牛杂症
+            } else {
+                resultIndex = 1; // 摆烂大师
+            }
+
+            const personality = personalities[resultIndex];
+            document.getElementById('resultType').textContent = personality.type;
+            document.getElementById('resultDesc').textContent = personality.desc;
+        }
+
+        // 重新测试
+        function restartTest() {
+            currentQuestion = 0;
+            aCount = 0;
+            bCount = 0;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('home').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
